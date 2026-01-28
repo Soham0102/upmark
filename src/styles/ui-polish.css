@@ -1,0 +1,124 @@
+/* ---------------------------
+   TYPOGRAPHY
+--------------------------- */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.2px;
+}
+
+/* Headings */
+h1 {
+  font-size: 38px;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 500;
+  color: #d1d5db;
+}
+
+/* ---------------------------
+   PAGE ENTRY ANIMATION
+--------------------------- */
+
+.fade-in {
+  animation: fadeIn 0.35s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------------------
+   CARDS (Dashboard)
+--------------------------- */
+
+.card {
+  background: linear-gradient(180deg, #151515, #0f0f0f);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 42px rgba(0,0,0,0.65);
+}
+
+/* ---------------------------
+   SIDEBAR BUTTONS
+--------------------------- */
+
+.sidebar button {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar button:hover {
+  background: #1f2937;
+  color: #22c55e;
+}
+
+/* ---------------------------
+   HABIT GRID CELLS
+--------------------------- */
+
+.habit-cell {
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.habit-cell:hover {
+  background: #1f2937;
+  transform: scale(1.06);
+}
+
+.habit-cell.checked {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: black;
+  font-weight: 600;
+  animation: pop 0.18s ease;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+/* ---------------------------
+   BUTTON POLISH
+--------------------------- */
+
+button {
+  font-family: 'Inter';
+}
+
+button.primary {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 10px 22px rgba(34,197,94,0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(34,197,94,0.55);
+}
