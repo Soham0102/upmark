@@ -1,121 +1,95 @@
-import { Line } from "react-chartjs-2";
 import { useHabits } from "../context/HabitContext";
-import {
-  Chart as ChartJS,
-  LineElement,
-  PointElement,
-  LinearScale,
-  CategoryScale,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-} from "chart.js";
 
-ChartJS.register(
-  LineElement,
-  PointElement,
-  LinearScale,
-  CategoryScale,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-);
+export default function Settings() {
+  const { habits, logs, setHabits, setLogs } = useHabits();
 
-export default function Analytics() {
-  const { habits, logs } = useHabits();
+  // RESET CURRENT MONTH LOGS
+  const resetCurrentMonth = () => {
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    const year = now.getFullYear();
 
-  const labels = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    return d.toISOString().slice(5, 10);
-  });
+    const updatedLogs = {};
 
-  const dataPoints = labels.map(label => {
-    let count = 0;
-    habits.forEach(h => {
-      if (logs[h.id]?.[`2026-${label}`]) count++;
-    });
-    return count;
-  });
+    Object.keys(logs).forEach(habitId => {
+      const habitLogs = logs[habitId] || {};
+      const filtered = {};
 
-  const chartData = {
-    labels,
-    datasets: [
-      {
-        label: "Habits Completed",
-        data: dataPoints,
-        borderColor: "#10b981",
-        backgroundColor: "rgba(16, 185, 129, 0.1)",
-        tension: 0.4,
-        fill: true,
-        pointRadius: 6,
-        pointHoverRadius: 8,
-        pointBackgroundColor: "#10b981",
-        pointBorderColor: "#fff",
-        pointBorderWidth: 2,
+      Object.keys(habitLogs).forEach(date => {
+        if (!date.startsWith(`${year}-${String(month).padStart(2, "0")}`)) {
+          filtered[date] = habitLogs[date];
+        }
+      });
+
+      if (Object.keys(filtered).length > 0) {
+        updatedLogs[habitId] = filtered;
       }
-    ]
+    });
+
+    setLogs(updatedLogs);
+    alert("Current month reset successfully");
   };
 
-  const chartOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: false
-      },
-      tooltip: {
-        backgroundColor: "#1a1a24",
-        titleColor: "#f8f9fa",
-        bodyColor: "#b4b8c5",
-        borderColor: "rgba(255, 255, 255, 0.1)",
-        borderWidth: 1,
-        padding: 12,
-        displayColors: false,
-      }
-    },
-    scales: {
-      x: {
-        grid: {
-          color: "rgba(255, 255, 255, 0.05)",
-          borderColor: "rgba(255, 255, 255, 0.1)"
-        },
-        ticks: {
-          color: "#7e8294"
-        }
-      },
-      y: {
-        beginAtZero: true,
-        grid: {
-          color: "rgba(255, 255, 255, 0.05)",
-          borderColor: "rgba(255, 255, 255, 0.1)"
-        },
-        ticks: {
-          color: "#7e8294",
-          stepSize: 1
-        }
-      }
-    }
+  // CLEAR EVERYTHING
+  const clearAllData = () => {
+    const confirm = window.confirm(
+      "This will delete ALL habits and logs. Are you sure?"
+    );
+    if (!confirm) return;
+
+    setHabits([]);
+    setLogs({});
+    alert("All data cleared");
+  };
+
+  // EXPORT CSV
+  const exportCSV = () => {
+    let csv = "Habit,Date,Completed\n";
+
+    habits.forEach(h => {
+      const habitLogs = logs[h.id] || {};
+      Object.keys(habitLogs).forEach(date => {
+        csv += `${h.name},${date},${habitLogs[date]}\n`;
+      });
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "habit-tracker-data.csv";
+    a.click();
   };
 
   return (
-    <div className="page-container fade-in">
-      <div className="page-header">
-        <h1 className="page-title">Analytics</h1>
-        <p className="page-subtitle">
-          Visualize your progress over time
-        </p>
+    <div className="fade-in">
+      <h2>Settings</h2>
+
+      {/* DATA */}
+      <div className="card">
+        <h3>Data Management</h3>
+        <button onClick={resetCurrentMonth}>🔄 Reset Current Month</button>
+        <button onClick={exportCSV}>📤 Export CSV</button>
       </div>
 
-      <div className="analytics-container">
-        <div className="chart-card">
-          <h3 className="chart-title">Last 7 Days</h3>
-          <div className="chart-wrapper">
-            <Line data={chartData} options={chartOptions} />
-          </div>
-        </div>
+      {/* DANGER */}
+      <div className="card" style={{ marginTop: "20px", border: "1px solid #ef4444" }}>
+        <h3 style={{ color: "#ef4444" }}>Danger Zone</h3>
+        <button
+          onClick={clearAllData}
+          style={{ background: "#ef4444", color: "white" }}
+        >
+          🗑 Clear All Data
+        </button>
+      </div>
+
+      {/* INFO */}
+      <div className="card" style={{ marginTop: "20px" }}>
+        <h3>App Info</h3>
+        <p><b>Version:</b> 1.0.0</p>
+        <p><b>Built with:</b> React, Flask, MongoDB</p>
+        <p><b>Developer:</b> Soham</p>
       </div>
     </div>
   );
